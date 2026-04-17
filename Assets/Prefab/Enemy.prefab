@@ -276,6 +276,7 @@ MonoBehaviour:
   maxHealth: 30
   fireEffect: {fileID: 6813689613562130896}
   iceEffect: {fileID: 2658114046116449852}
+  damagePopupPrefab: {fileID: 2047724100541416703, guid: da233a6cf4a8b934e99fb3d059b4ec70, type: 3}
 --- !u!1 &6813689613562130896
 GameObject:
   m_ObjectHideFlags: 0
