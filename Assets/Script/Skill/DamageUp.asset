@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DamageUp
   m_EditorClassIdentifier: Assembly-CSharp::SkillCard
   skillName: Damage Up
-  description: Damage up 30%
+  description: Damage up 50%
   icon: {fileID: 5766540855783961940, guid: 9626861b370fb0e4db1db9d76db83d72, type: 3}
   type: 2
-  value: 0.3
+  value: 0.5

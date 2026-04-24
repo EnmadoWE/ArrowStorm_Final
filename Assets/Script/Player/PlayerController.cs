@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
@@ -14,18 +14,37 @@ public class PlayerController : MonoBehaviour
     private Vector2 moveInput;
     private bool isDashing;
     private float dashCooldownTimer;
-    public bool IsMoving => moveInput.magnitude > 0.1f; // Property ����ҡ��ѧ�Թ���
+    public bool IsMoving => moveInput.magnitude > 0.1f; // Property เช็กว่ากำลังเดินไหม
+
+    // 🌟 1. ประกาศตัวแปรรับ Animator
+    private Animator anim;
+
+    void Start()
+    {
+        // 🌟 2. ดึงคอมโพเนนต์ Animator มาเตรียมรอไว้ตั้งแต่เริ่มเกม
+        anim = GetComponent<Animator>();
+    }
 
     void Update()
     {
         if (isDashing) return;
 
-        // 1. �Ѻ��ҡ������͹��� WASD
+        // 1. รับค่าการเคลื่อนที่ WASD
         moveInput.x = Input.GetAxisRaw("Horizontal");
         moveInput.y = Input.GetAxisRaw("Vertical");
         moveInput = moveInput.normalized;
 
-        // 2. �к� Dash (Spacebar)
+        // 🌟 3. ระบบส่งค่าไปบอก Animator ให้หันหน้า
+        // เช็กว่ามีการกดปุ่มทิศทางไหม (ถ้าปล่อยมือ ค่าจะเป็น 0)
+        if (moveInput.x != 0 || moveInput.y != 0)
+        {
+            anim.SetFloat("LookX", moveInput.x);
+            anim.SetFloat("LookY", moveInput.y);
+        }
+
+        anim.SetBool("IsMoving", IsMoving);
+
+        // 2. ระบบ Dash (Spacebar)
         if (Input.GetKeyDown(KeyCode.Space) && dashCooldownTimer <= 0)
         {
             StartCoroutine(PerformDash());
@@ -43,15 +62,18 @@ public class PlayerController : MonoBehaviour
     System.Collections.IEnumerator PerformDash()
     {
         isDashing = true;
+        anim.SetBool("IsDashing", true); // 🌟 1. สั่งเปิดแอนิเมชัน Dash ทันทีที่เริ่มพุ่ง
+
         dashCooldownTimer = dashCooldown;
 
-        // ���ȷҧ�����ѧ������ �������顴�����仢�ҧ˹�� (���)
         Vector2 dashDir = moveInput.magnitude > 0 ? moveInput : Vector2.right;
         rb.linearVelocity = dashDir * dashSpeed;
 
         yield return new WaitForSeconds(dashDuration);
 
         rb.linearVelocity = Vector2.zero;
+
         isDashing = false;
+        anim.SetBool("IsDashing", false); // 🌟 2. สั่งปิดแอนิเมชัน Dash เมื่อพุ่งเสร็จ
     }
 }

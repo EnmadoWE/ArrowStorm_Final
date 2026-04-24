@@ -84,6 +84,9 @@ public class WaveSpawner : MonoBehaviour
         else
         {
             waveTextUI.text = "YOU WIN!"; // ชนะแล้ว!
+
+            // 🌟 เพิ่มบรรทัดนี้: เรียกใช้ฟังก์ชัน GameWin จาก GameManager
+            FindFirstObjectByType<GameManager>().GameWin();
         }
     }
 

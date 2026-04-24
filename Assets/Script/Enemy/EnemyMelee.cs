@@ -120,12 +120,12 @@ public class EnemyMelee : MonoBehaviour
     }
 
     // 🌟 ฟังก์ชันทำดาเมจเมื่อสัมผัสผู้เล่น
-    void OnTriggerStay2D(Collider2D other)
+    void OnCollisionStay2D(Collision2D collision)
     {
         // ถ้าสิ่งที่ชนคือ Player และ คูลดาวน์โจมตีพร้อมแล้ว
-        if (other.CompareTag("Player") && attackTimer <= 0)
+        if (collision.gameObject.CompareTag("Player") && attackTimer <= 0)
         {
-            PlayerHealth player = other.GetComponent<PlayerHealth>();
+            PlayerHealth player = collision.gameObject.GetComponent<PlayerHealth>();
             if (player != null)
             {
                 player.TakeDamage(damageToPlayer);

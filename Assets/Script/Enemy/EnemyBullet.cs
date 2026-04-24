@@ -1,10 +1,10 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class EnemyBullet : MonoBehaviour
 {
     public float speed = 7f;
     public float damage = 10f;
-    public float lifetime = 3f; // ÍÂÙèº¹¨Í 3 ÇÔ¹Ò·Õ¶éÒäÁèª¹ÍĞäÃãËéËÒÂä»
+    public float lifetime = 3f;
 
     public void Setup(Vector2 direction)
     {
@@ -16,13 +16,20 @@ public class EnemyBullet : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        // ¶éÒ¡ÃĞÊØ¹ª¹¼ÙéàÅè¹
+        // ğŸŒŸ 2. à¹€à¸Šà¹‡à¸à¸à¸³à¹à¸à¸‡: à¸–à¹‰à¸²à¸à¸£à¸°à¸ªà¸¸à¸™à¸¨à¸±à¸•à¸£à¸¹à¸Šà¸™à¸à¸³à¹à¸à¸‡ à¸à¹‡à¹ƒà¸«à¹‰à¸à¸±à¸‡à¸—à¸´à¹‰à¸‡à¹€à¸«à¸¡à¸·à¸­à¸™à¸à¸±à¸™
+        if (other.CompareTag("Wall"))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        // à¸–à¹‰à¸²à¸à¸£à¸°à¸ªà¸¸à¸™à¸Šà¸™à¸œà¸¹à¹‰à¹€à¸¥à¹ˆà¸™
         if (other.CompareTag("Player"))
         {
             PlayerHealth player = other.GetComponent<PlayerHealth>();
             if (player != null) player.TakeDamage(damage);
 
-            Destroy(gameObject); // ª¹áÅéÇ¡ÃĞÊØ¹áµ¡
+            Destroy(gameObject);
         }
     }
 }

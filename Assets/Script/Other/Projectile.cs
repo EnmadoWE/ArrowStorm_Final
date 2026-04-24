@@ -4,6 +4,7 @@ public class Projectile : MonoBehaviour
 {
     public float speed = 10f;
     public float lifetime = 3f;
+    public float rotationOffset = 0f;
 
     private float damage;
     private bool canPierce;
@@ -18,27 +19,33 @@ public class Projectile : MonoBehaviour
         hasIce = ice;
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        transform.rotation = Quaternion.Euler(0, 0, angle);
+
+        transform.rotation = Quaternion.Euler(0, 0, angle + rotationOffset);
+
         GetComponent<Rigidbody2D>().linearVelocity = direction * speed;
         Destroy(gameObject, lifetime);
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
+        // 🌟 1. เช็กกำแพง: ถ้าชนสิ่งที่แปะป้าย Wall ให้ลูกธนูพังทิ้งทันที
+        if (other.CompareTag("Wall"))
+        {
+            Destroy(gameObject);
+            return; // สั่ง return เพื่อให้ออกจากฟังก์ชันนี้ไปเลย ไม่ต้องไปเช็ก Enemy ต่อ
+        }
+
         if (other.CompareTag("Enemy"))
         {
-            // 🌟 ลองดึงคอมโพเนนต์มาทั้ง 2 แบบ
             EnemyMelee melee = other.GetComponent<EnemyMelee>();
             EnemyShooter shooter = other.GetComponent<EnemyShooter>();
 
-            // ถ้าเป็นตัวเดินชน
             if (melee != null)
             {
                 melee.TakeDamage(damage);
                 if (hasFire) melee.ApplyFire();
                 if (hasIce) melee.ApplyIce();
             }
-            // ถ้าเป็นตัวยิงไกล
             else if (shooter != null)
             {
                 shooter.TakeDamage(damage);

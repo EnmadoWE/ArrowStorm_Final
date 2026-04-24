@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AttackSpeedUp
   m_EditorClassIdentifier: Assembly-CSharp::SkillCard
   skillName: Attack Speed
-  description: Attack speed 20%
+  description: Attack speed 50%
   icon: {fileID: 4893409419717015626, guid: 7d7c5f4e3bfc86041ae274b2eaadb187, type: 3}
   type: 1
-  value: 0.2
+  value: 0.5

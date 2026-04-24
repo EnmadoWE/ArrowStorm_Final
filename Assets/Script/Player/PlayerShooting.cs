@@ -22,6 +22,12 @@ public class PlayerShooting : MonoBehaviour
     public bool hasIceElement = false;
 
     private float fireTimer;
+    private Animator anim;
+
+    void Start() // ถ้าไม่มีฟังก์ชันนี้ ให้พิมพ์เพิ่มเข้าไปได้เลยครับ
+    {
+        anim = GetComponent<Animator>();
+    }
 
     void Update()
     {
@@ -55,20 +61,40 @@ public class PlayerShooting : MonoBehaviour
 
     void Shoot(Transform target)
     {
-        Vector2 directionToTarget = (target.position - firePoint.position).normalized;
-        float baseAngle = Mathf.Atan2(directionToTarget.y, directionToTarget.x) * Mathf.Rad2Deg;
-        float startAngle = baseAngle - (spreadAngle * (projectileCount - 1) / 2f);
 
+
+        // 1. หาทิศทางจากจุดยิง พุ่งตรงไปยังศัตรู
+        Vector2 shootDirection = (target.position - firePoint.position).normalized;
+
+        // สั่งให้ตัวละครหันหน้าไปทิศทางเดียวกับศัตรูทันที
+        anim.SetFloat("LookX", shootDirection.x);
+        anim.SetFloat("LookY", shootDirection.y);
+
+        // ลั่นไกสั่งให้เล่นท่าโจมตี
+        anim.SetTrigger("AttackTrigger");
+
+        // 2. หา "เวกเตอร์ตั้งฉาก" เพื่อใช้ขยับจุดเกิดกระสุนไปด้านข้าง (ซ้าย-ขวา)
+        Vector2 perpendicularDir = new Vector2(-shootDirection.y, shootDirection.x);
+
+        // 3. ตั้งค่าระยะห่างระหว่างลูกธนูแต่ละดอก
+        float spacing = 0.3f;
+
+        // 4. คำนวณจุดเริ่มต้น เพื่อให้กลุ่มลูกธนูทั้งหมดอยู่กึ่งกลางพอดี
+        float startOffset = -((projectileCount - 1) * spacing) / 2f;
+
+        // 5. วนลูปเสกกระสุนตามจำนวนที่มี
         for (int i = 0; i < projectileCount; i++)
         {
-            float currentAngle = startAngle + (spreadAngle * i);
-            Vector2 fireDirection = new Vector2(Mathf.Cos(currentAngle * Mathf.Deg2Rad), Mathf.Sin(currentAngle * Mathf.Deg2Rad));
+            float currentOffset = startOffset + (i * spacing);
 
-            GameObject bullet = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
-            Projectile proj = bullet.GetComponent<Projectile>();
+            // เอาจุดยิงตรงกลาง มาบวกกับระยะขยับด้านข้าง
+            Vector2 spawnPos = (Vector2)firePoint.position + (perpendicularDir * currentOffset);
 
-            // 🌟 ส่งค่าสเตตัสทั้งหมดไปให้กระสุน
-            proj.Setup(fireDirection, baseDamage, canPierce, hasFireElement, hasIceElement);
+            // เสกกระสุนออกมาที่ตำแหน่งใหม่ (ใช้ projectilePrefab ตามที่คุณตั้งตัวแปรไว้ด้านบน)
+            GameObject arrow = Instantiate(projectilePrefab, spawnPos, Quaternion.identity);
+
+            // สั่งให้กระสุนพุ่งไป
+            arrow.GetComponent<Projectile>().Setup(shootDirection, baseDamage, canPierce, hasFireElement, hasIceElement);
         }
     }
 }
