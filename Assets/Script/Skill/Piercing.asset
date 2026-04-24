@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Piercing
   m_EditorClassIdentifier: Assembly-CSharp::SkillCard
   skillName: Piercing
-  description: Piercing
-  icon: {fileID: 0}
+  description: "It can shoot \nthrough enemies"
+  icon: {fileID: 7433695447577478187, guid: 1faa0ab22b26da043a02b6ff6d91e40f, type: 3}
   type: 4
   value: 0

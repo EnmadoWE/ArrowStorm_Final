@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
-using TMPro; // 🌟 1. เพิ่มบรรทัดนี้เพื่อให้ Unity รู้จัก TextMeshPro
+using TMPro;
 
 public class SkillManager : MonoBehaviour
 {
@@ -8,8 +8,8 @@ public class SkillManager : MonoBehaviour
     public GameObject skillUIPanel;
     public Button[] skillButtons;
 
-    // 🌟 2. เปลี่ยนจาก Text[] เป็น TMP_Text[]
     public TMP_Text[] buttonTexts;
+    public Image[] skillIconImages;
 
     private PlayerShooting playerShooting;
 
@@ -37,8 +37,11 @@ public class SkillManager : MonoBehaviour
 
     void SetupButton(int index, SkillCard skill)
     {
-        // 🌟 โค้ดตรงนี้ใช้ .text ได้เหมือนเดิมเลยครับ
-        buttonTexts[index].text = skill.skillName + "\n" + skill.description;
+        // อัปเดตตัวหนังสือ
+        buttonTexts[index].text = "<b><size=120%>" + skill.skillName + "</size></b>\n\n<size=90%>" + skill.description + "</size>";
+
+        // 🌟 เพิ่มบรรทัดนี้ เพื่อเอารูปภาพจากไฟล์ SkillCard มาใส่บนกรอบรูป UI
+        skillIconImages[index].sprite = skill.icon;
 
         skillButtons[index].onClick.RemoveAllListeners();
         skillButtons[index].onClick.AddListener(() => SelectSkill(skill));

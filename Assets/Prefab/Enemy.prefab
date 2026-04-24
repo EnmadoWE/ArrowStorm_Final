@@ -272,6 +272,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7444a8a0a43fb4e4f9b6a9c902a59db4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMelee
+  damageToPlayer: 10
+  attackRate: 1
   baseMoveSpeed: 3
   maxHealth: 30
   fireEffect: {fileID: 6813689613562130896}
