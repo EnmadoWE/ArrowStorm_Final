@@ -54,7 +54,7 @@ public class SkillManager : MonoBehaviour
         skillUIPanel.SetActive(false);
         Time.timeScale = 1f;
 
-        FindObjectOfType<WaveSpawner>().StartNextWave();
+        FindFirstObjectByType<WaveSpawner>().StartNextWave();
     }
 
     void ApplySkillLogic(SkillCard skill)

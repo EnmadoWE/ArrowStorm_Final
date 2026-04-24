@@ -10,7 +10,7 @@ public class EnemyBullet : MonoBehaviour
     {
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0, 0, angle);
-        GetComponent<Rigidbody2D>().velocity = direction * speed;
+        GetComponent<Rigidbody2D>().linearVelocity = direction * speed;
         Destroy(gameObject, lifetime);
     }
 

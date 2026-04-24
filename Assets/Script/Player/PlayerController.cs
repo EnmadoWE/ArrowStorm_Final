@@ -47,11 +47,11 @@ public class PlayerController : MonoBehaviour
 
         // ใช้ทิศทางที่กำลังกดอยู่ ถ้าไม่ได้กดให้พุ่งไปข้างหน้า (ขวา)
         Vector2 dashDir = moveInput.magnitude > 0 ? moveInput : Vector2.right;
-        rb.velocity = dashDir * dashSpeed;
+        rb.linearVelocity = dashDir * dashSpeed;
 
         yield return new WaitForSeconds(dashDuration);
 
-        rb.velocity = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
         isDashing = false;
     }
 }

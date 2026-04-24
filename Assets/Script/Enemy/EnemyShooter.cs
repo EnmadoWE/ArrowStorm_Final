@@ -140,7 +140,7 @@ public class EnemyShooter : MonoBehaviour
     {
         isDead = true; // 🌟 ล็อคไว้เลยว่าตายแล้วนะ
 
-        FindObjectOfType<WaveSpawner>().OnEnemyDied();
+        FindFirstObjectByType<WaveSpawner>().OnEnemyDied();
         Destroy(gameObject);
     }
 }

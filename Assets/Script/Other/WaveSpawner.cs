@@ -109,7 +109,7 @@ public class WaveSpawner : MonoBehaviour
         yield return new WaitForSecondsRealtime(1.5f);
 
         // 4. ดึงหน้าต่างเลือกสกิลขึ้นมา (ฟังก์ชัน TriggerSkillDraft จะไปหยุดเวลา 0f ให้เอง)
-        FindObjectOfType<SkillManager>().TriggerSkillDraft();
+        FindFirstObjectByType<SkillManager>().TriggerSkillDraft();
     }
 
     public void StartNextWave()
