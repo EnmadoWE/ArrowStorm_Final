@@ -16,14 +16,12 @@ public class EnemyBullet : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        // 🌟 2. เช็กกำแพง: ถ้ากระสุนศัตรูชนกำแพง ก็ให้พังทิ้งเหมือนกัน
         if (other.CompareTag("Wall"))
         {
             Destroy(gameObject);
             return;
         }
 
-        // ถ้ากระสุนชนผู้เล่น
         if (other.CompareTag("Player"))
         {
             PlayerHealth player = other.GetComponent<PlayerHealth>();

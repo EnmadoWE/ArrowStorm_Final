@@ -4,26 +4,30 @@ using System.Collections;
 public class EnemyMelee : MonoBehaviour
 {
     [Header("Offense")]
-    public float damageToPlayer = 10f; // ดาเมจที่ทำกับผู้เล่น
-    public float attackRate = 1f;      // โจมตีซ้ำทุกๆ 1 วินาทีถ้าเดินชนค้างไว้
+    public float damageToPlayer = 10f;
+    public float attackRate = 1f;
     private float attackTimer = 0f;
 
     [Header("Stats")]
     public float baseMoveSpeed = 3f;
     public float maxHealth = 30f;
 
-    // 🌟 ตัวแปรใหม่สำหรับลากไอคอน Effect มาใส่
     [Header("Status Visuals")]
     public GameObject fireEffect;
     public GameObject iceEffect;
-    public GameObject damagePopupPrefab; // 🌟 เพิ่มบรรทัดนี้
+    public GameObject damagePopupPrefab;
+
+    [Header("Audio")]
+    public AudioClip hitSound;   // เสียงตอนโดนตี
+    public AudioClip deathSound; // เสียงตอนตาย
+    private AudioSource audioSource;
 
     private float currentHealth;
     private float currentMoveSpeed;
     private Transform playerTarget;
     private Rigidbody2D rb;
 
-    private bool isDead = false; // 🌟 เพิ่มบรรทัดนี้เพื่อป้องกันการตายซ้ำ
+    private bool isDead = false;
     private bool isOnFire = false;
     private SpriteRenderer sr;
 
@@ -34,17 +38,18 @@ public class EnemyMelee : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
 
-        // ให้แน่ใจว่าปิด Effect ไว้ตอนเกิด
         if (fireEffect != null) fireEffect.SetActive(false);
         if (iceEffect != null) iceEffect.SetActive(false);
 
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null) playerTarget = player.transform;
+
+        audioSource = GetComponent<AudioSource>();
     }
 
     void FixedUpdate()
     {
-        attackTimer -= Time.fixedDeltaTime; // 🌟 เติมนับเวลาคูลดาวน์โจมตี
+        attackTimer -= Time.fixedDeltaTime;
 
         if (playerTarget != null)
         {
@@ -53,10 +58,17 @@ public class EnemyMelee : MonoBehaviour
         }
     }
 
-    // 🌟 เพิ่มตัวแปร isFireDamage เพื่อเช็กว่าดาเมจมาจากไฟหรือตีปกติ
     public void TakeDamage(float damageAmount, bool isFireDamage = false)
     {
-        if (isDead) return; // 🌟 ถ้าตายแล้ว ให้หยุดการทำงานฟังก์ชันนี้ทันที
+        if (isDead) return;
+
+        // 🌟 เล่นเสียงตอนโดนทำดาเมจ
+        if (hitSound != null && audioSource != null)
+        {
+            // ปรับ Pitch สุ่มนิดหน่อยให้เสียงร้องไม่ซ้ำซากเกินไป
+            audioSource.pitch = Random.Range(0.8f, 1.2f);
+            audioSource.PlayOneShot(hitSound);
+        }
 
         currentHealth -= damageAmount;
 
@@ -80,16 +92,16 @@ public class EnemyMelee : MonoBehaviour
     {
         isOnFire = true;
         sr.color = Color.red;
-        if (fireEffect != null) fireEffect.SetActive(true); // 🌟 เปิดไอคอนไฟ
+        if (fireEffect != null) fireEffect.SetActive(true);
 
         for (int i = 0; i < 3; i++)
         {
             yield return new WaitForSeconds(1f);
-            TakeDamage(5f, true); // 🌟 เติม true เข้าไปเพื่อบอกว่าเป็นดาเมจจากไฟ
+            TakeDamage(10f, true);
         }
 
         sr.color = Color.white;
-        if (fireEffect != null) fireEffect.SetActive(false); // 🌟 ปิดไอคอนไฟเมื่อหมดเวลา
+        if (fireEffect != null) fireEffect.SetActive(false);
         isOnFire = false;
     }
 
@@ -102,34 +114,39 @@ public class EnemyMelee : MonoBehaviour
     {
         sr.color = Color.cyan;
         currentMoveSpeed = baseMoveSpeed * 0.5f;
-        if (iceEffect != null) iceEffect.SetActive(true); // 🌟 เปิดไอคอนน้ำแข็ง
+        if (iceEffect != null) iceEffect.SetActive(true);
 
         yield return new WaitForSeconds(2f);
 
         currentMoveSpeed = baseMoveSpeed;
         if (!isOnFire) sr.color = Color.white;
-        if (iceEffect != null) iceEffect.SetActive(false); // 🌟 ปิดไอคอนน้ำแข็ง
+        if (iceEffect != null) iceEffect.SetActive(false);
     }
 
     void Die()
     {
-        isDead = true; // 🌟 ล็อคไว้เลยว่าตายแล้วนะ
+        isDead = true;
+
+        // 🌟 ใช้คำสั่ง PlayClipAtPoint ทริคนี้จะสร้างลำโพงล่องหนขึ้นมาเล่นเสียงตรงจุดที่มันตาย
+        // ทำให้เสียงดังจนจบได้แม้ว่าตัวละครศัตรูจะถูกลบทิ้ง (Destroy) ไปแล้ว!
+        if (deathSound != null)
+        {
+            AudioSource.PlayClipAtPoint(deathSound, transform.position, 1f); // 1f คือความดัง 100%
+        }
 
         FindFirstObjectByType<WaveSpawner>().OnEnemyDied();
         Destroy(gameObject);
     }
 
-    // 🌟 ฟังก์ชันทำดาเมจเมื่อสัมผัสผู้เล่น
     void OnCollisionStay2D(Collision2D collision)
     {
-        // ถ้าสิ่งที่ชนคือ Player และ คูลดาวน์โจมตีพร้อมแล้ว
         if (collision.gameObject.CompareTag("Player") && attackTimer <= 0)
         {
             PlayerHealth player = collision.gameObject.GetComponent<PlayerHealth>();
             if (player != null)
             {
                 player.TakeDamage(damageToPlayer);
-                attackTimer = attackRate; // รีเซ็ตคูลดาวน์ รอโจมตีรอบถัดไป
+                attackTimer = attackRate;
             }
         }
     }

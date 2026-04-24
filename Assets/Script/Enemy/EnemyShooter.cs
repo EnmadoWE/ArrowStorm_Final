@@ -19,6 +19,11 @@ public class EnemyShooter : MonoBehaviour
     public Transform firePoint;
     public float fireRate = 2f;
 
+    [Header("Audio")]
+    public AudioClip hitSound;   // เสียงตอนโดนตี
+    public AudioClip deathSound; // เสียงตอนตาย
+    private AudioSource audioSource;
+
     private float currentMoveSpeed;
     private float fireTimer;
     private float currentHealth;
@@ -41,6 +46,8 @@ public class EnemyShooter : MonoBehaviour
 
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null) playerTarget = player.transform;
+
+        audioSource = GetComponent<AudioSource>();
     }
 
     void FixedUpdate()
@@ -79,7 +86,15 @@ public class EnemyShooter : MonoBehaviour
     // 🌟 ระบบรับดาเมจ และเด้งตัวเลข
     public void TakeDamage(float damageAmount, bool isFireDamage = false)
     {
-        if (isDead) return; // 🌟 ถ้าตายแล้ว ให้หยุดการทำงานฟังก์ชันนี้ทันที
+        if (isDead) return;
+
+        // 🌟 เล่นเสียงตอนโดนทำดาเมจ
+        if (hitSound != null && audioSource != null)
+        {
+            // ปรับ Pitch สุ่มนิดหน่อยให้เสียงร้องไม่ซ้ำซากเกินไป
+            audioSource.pitch = Random.Range(0.8f, 1.2f);
+            audioSource.PlayOneShot(hitSound);
+        }
 
         currentHealth -= damageAmount;
 
@@ -109,7 +124,7 @@ public class EnemyShooter : MonoBehaviour
         for (int i = 0; i < 3; i++)
         {
             yield return new WaitForSeconds(1f);
-            TakeDamage(5f, true);
+            TakeDamage(10f, true);
         }
 
         sr.color = Color.white;
@@ -138,7 +153,14 @@ public class EnemyShooter : MonoBehaviour
 
     void Die()
     {
-        isDead = true; // 🌟 ล็อคไว้เลยว่าตายแล้วนะ
+        isDead = true;
+
+        // 🌟 ใช้คำสั่ง PlayClipAtPoint ทริคนี้จะสร้างลำโพงล่องหนขึ้นมาเล่นเสียงตรงจุดที่มันตาย
+        // ทำให้เสียงดังจนจบได้แม้ว่าตัวละครศัตรูจะถูกลบทิ้ง (Destroy) ไปแล้ว!
+        if (deathSound != null)
+        {
+            AudioSource.PlayClipAtPoint(deathSound, transform.position, 1f); // 1f คือความดัง 100%
+        }
 
         FindFirstObjectByType<WaveSpawner>().OnEnemyDied();
         Destroy(gameObject);

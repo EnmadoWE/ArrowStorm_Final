@@ -1,15 +1,14 @@
 using UnityEngine;
 
-// กำหนดประเภทของสกิลที่เราจะมีในเกม
 public enum SkillType
 {
     Multishot,
     AttackSpeed,
     DamageUp,
     MaxHPUp,
-    Piercing,      // ยิงทะลุ
-    FireElement,   // ธาตุไฟ
-    IceElement     // ธาตุน้ำแข็ง
+    Piercing,
+    FireElement,
+    IceElement
 }
 
 [CreateAssetMenu(fileName = "New Skill", menuName = "Arrowstorm/Skill Card")]

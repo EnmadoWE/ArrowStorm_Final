@@ -26,7 +26,6 @@ public class SkillManager : MonoBehaviour
 
         for (int i = 0; i < 3; i++)
         {
-            // ตรวจสอบว่ามีสกิลในคลังก่อนสุ่ม เพื่อป้องกัน Error
             if (allSkills.Length > 0)
             {
                 SkillCard randomSkill = allSkills[Random.Range(0, allSkills.Length)];
@@ -37,10 +36,8 @@ public class SkillManager : MonoBehaviour
 
     void SetupButton(int index, SkillCard skill)
     {
-        // อัปเดตตัวหนังสือ
         buttonTexts[index].text = "<b><size=120%>" + skill.skillName + "</size></b>\n\n<size=90%>" + skill.description + "</size>";
 
-        // 🌟 เพิ่มบรรทัดนี้ เพื่อเอารูปภาพจากไฟล์ SkillCard มาใส่บนกรอบรูป UI
         skillIconImages[index].sprite = skill.icon;
 
         skillButtons[index].onClick.RemoveAllListeners();
@@ -64,19 +61,19 @@ public class SkillManager : MonoBehaviour
             case SkillType.AttackSpeed:
                 playerShooting.fireRate *= (1f + skill.value);
                 break;
-            case SkillType.DamageUp: // 🌟 อัปเดตเพิ่มดาเมจ
+            case SkillType.DamageUp:
                 playerShooting.baseDamage *= (1f + skill.value);
                 break;
             case SkillType.Multishot:
                 playerShooting.projectileCount += (int)skill.value;
                 break;
-            case SkillType.Piercing: // 🌟 เปิดการยิงทะลุ
+            case SkillType.Piercing:
                 playerShooting.canPierce = true;
                 break;
-            case SkillType.FireElement: // 🌟 เปิดกระสุนไฟ
+            case SkillType.FireElement:
                 playerShooting.hasFireElement = true;
                 break;
-            case SkillType.IceElement: // 🌟 เปิดกระสุนน้ำแข็ง
+            case SkillType.IceElement:
                 playerShooting.hasIceElement = true;
                 break;
         }

@@ -11,31 +11,34 @@ public class PlayerController : MonoBehaviour
     public float dashDuration = 0.2f;
     public float dashCooldown = 1.5f;
 
+    [Header("Audio")]
+    public AudioClip dashSound;
+    public AudioSource walkAudioSource;
+
+    private AudioSource audioSource;
+    private float walkTimer; // 🌟 3. ตัวจับเวลาเสียงเดิน
+
     private Vector2 moveInput;
     private bool isDashing;
     private float dashCooldownTimer;
-    public bool IsMoving => moveInput.magnitude > 0.1f; // Property เช็กว่ากำลังเดินไหม
+    public bool IsMoving => moveInput.magnitude > 0.1f;
 
-    // 🌟 1. ประกาศตัวแปรรับ Animator
     private Animator anim;
 
     void Start()
     {
-        // 🌟 2. ดึงคอมโพเนนต์ Animator มาเตรียมรอไว้ตั้งแต่เริ่มเกม
         anim = GetComponent<Animator>();
+        audioSource = GetComponent<AudioSource>();
     }
 
     void Update()
     {
         if (isDashing) return;
 
-        // 1. รับค่าการเคลื่อนที่ WASD
         moveInput.x = Input.GetAxisRaw("Horizontal");
         moveInput.y = Input.GetAxisRaw("Vertical");
         moveInput = moveInput.normalized;
 
-        // 🌟 3. ระบบส่งค่าไปบอก Animator ให้หันหน้า
-        // เช็กว่ามีการกดปุ่มทิศทางไหม (ถ้าปล่อยมือ ค่าจะเป็น 0)
         if (moveInput.x != 0 || moveInput.y != 0)
         {
             anim.SetFloat("LookX", moveInput.x);
@@ -44,7 +47,25 @@ public class PlayerController : MonoBehaviour
 
         anim.SetBool("IsMoving", IsMoving);
 
-        // 2. ระบบ Dash (Spacebar)
+        // 🌟 --- ระบบเปิด/ปิด เสียงเดินไฟล์ยาว ---
+        if (IsMoving)
+        {
+            // ถ้ากำลังเดิน และ ลำโพงยังไม่ได้เปิด ให้เปิด (Play)
+            if (walkAudioSource != null && !walkAudioSource.isPlaying)
+            {
+                walkAudioSource.Play();
+            }
+        }
+        else
+        {
+            // ถ้าหยุดเดิน และ ลำโพงยังเปิดอยู่ ให้ปิด (Stop)
+            if (walkAudioSource != null && walkAudioSource.isPlaying)
+            {
+                walkAudioSource.Stop();
+            }
+        }
+        // 🌟 ----------------------
+
         if (Input.GetKeyDown(KeyCode.Space) && dashCooldownTimer <= 0)
         {
             StartCoroutine(PerformDash());
@@ -62,7 +83,15 @@ public class PlayerController : MonoBehaviour
     System.Collections.IEnumerator PerformDash()
     {
         isDashing = true;
-        anim.SetBool("IsDashing", true); // 🌟 1. สั่งเปิดแอนิเมชัน Dash ทันทีที่เริ่มพุ่ง
+        anim.SetBool("IsDashing", true);
+
+        audioSource.pitch = 1f; // 🌟 คืนค่า Pitch เป็นปกติก่อนเล่นเสียง Dash
+
+        // สั่งเล่นเสียง Dash ทันทีที่กดพุ่งตัว
+        if (dashSound != null)
+        {
+            audioSource.PlayOneShot(dashSound);
+        }
 
         dashCooldownTimer = dashCooldown;
 
@@ -74,6 +103,6 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
 
         isDashing = false;
-        anim.SetBool("IsDashing", false); // 🌟 2. สั่งปิดแอนิเมชัน Dash เมื่อพุ่งเสร็จ
+        anim.SetBool("IsDashing", false);
     }
 }

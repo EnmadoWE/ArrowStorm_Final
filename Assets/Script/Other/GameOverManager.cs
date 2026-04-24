@@ -1,5 +1,5 @@
 ﻿using UnityEngine;
-using UnityEngine.SceneManagement; // 🌟 ต้องมีเพื่อสั่งโหลดฉากใหม่
+using UnityEngine.SceneManagement;
 
 public class GameOverManager : MonoBehaviour
 {
@@ -7,13 +7,12 @@ public class GameOverManager : MonoBehaviour
 
     public void ShowGameOver()
     {
-        gameOverPanel.SetActive(true); // เปิดหน้าจอ
+        gameOverPanel.SetActive(true);
     }
 
-    // ฟังก์ชันนี้จะเอาไปใส่ที่ปุ่ม Restart
     public void RestartGame()
     {
-        Time.timeScale = 1f; // ต้องรีเซ็ตเวลากลับเป็น 1 ก่อนโหลดใหม่
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name); // โหลดฉากเดิมซ้ำ
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }

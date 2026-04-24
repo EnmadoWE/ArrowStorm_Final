@@ -9,7 +9,6 @@ public class WaveSpawner : MonoBehaviour
     {
         public int enemyCount;
         public float spawnRate;
-        // 🌟 เปลี่ยนจากตัวเดียว เป็น Array เพื่อใส่ศัตรูได้หลายแบบในเวฟเดียว
         public GameObject[] allowedEnemyPrefabs;
     }
 
@@ -24,7 +23,7 @@ public class WaveSpawner : MonoBehaviour
 
     void Start()
     {
-        UpdateWaveText(); // 🌟 อัปเดตข้อความตั้งแต่เริ่มเกม
+        UpdateWaveText();
         if (waves.Length > 0) StartCoroutine(SpawnWave());
     }
 
@@ -44,7 +43,6 @@ public class WaveSpawner : MonoBehaviour
 
         for (int i = 0; i < currentWave.enemyCount; i++)
         {
-            // 🌟 สุ่มเลือกศัตรู 1 รูปแบบ จากรายชื่อที่อนุญาตให้เกิดในเวฟนี้
             if (currentWave.allowedEnemyPrefabs.Length > 0)
             {
                 int randomIndex = Random.Range(0, currentWave.allowedEnemyPrefabs.Length);
@@ -75,7 +73,7 @@ public class WaveSpawner : MonoBehaviour
         isWaiting = true;
         currentWaveIndex++;
 
-        UpdateWaveText(); // 🌟 3. อัปเดตข้อความเมื่อขึ้นเวฟใหม่
+        UpdateWaveText();
 
         if (currentWaveIndex < waves.Length)
         {
@@ -83,14 +81,11 @@ public class WaveSpawner : MonoBehaviour
         }
         else
         {
-            waveTextUI.text = "YOU WIN!"; // ชนะแล้ว!
-
-            // 🌟 เพิ่มบรรทัดนี้: เรียกใช้ฟังก์ชัน GameWin จาก GameManager
+            waveTextUI.text = "YOU WIN!";
             FindFirstObjectByType<GameManager>().GameWin();
         }
     }
 
-    // 🌟 สร้างฟังก์ชันเล็กๆ ไว้เปลี่ยนตัวหนังสือ
     void UpdateWaveText()
     {
         if (waveTextUI != null && currentWaveIndex < waves.Length)
@@ -99,19 +94,11 @@ public class WaveSpawner : MonoBehaviour
         }
     }
 
-    // 🌟 โค้ดสร้างสโลว์โมชัน
     IEnumerator EpicWaveClearRoutine()
     {
-        // 1. ลดความเร็วเกมลงเหลือ 20% (Slow-mo)
         Time.timeScale = 0.2f;
-
-        // 2. ให้กล้องสั่นเบาๆ แบบเท่ๆ
         if (CameraShake.Instance != null) CameraShake.Instance.Shake(1f, 0.1f);
-
-        // 3. รอในโหมดสโลว์โมชันเป็นเวลา 1.5 วินาที (เวลาจริง)
         yield return new WaitForSecondsRealtime(1.5f);
-
-        // 4. ดึงหน้าต่างเลือกสกิลขึ้นมา (ฟังก์ชัน TriggerSkillDraft จะไปหยุดเวลา 0f ให้เอง)
         FindFirstObjectByType<SkillManager>().TriggerSkillDraft();
     }
 

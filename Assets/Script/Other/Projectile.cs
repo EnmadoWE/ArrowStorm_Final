@@ -28,11 +28,10 @@ public class Projectile : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        // 🌟 1. เช็กกำแพง: ถ้าชนสิ่งที่แปะป้าย Wall ให้ลูกธนูพังทิ้งทันที
         if (other.CompareTag("Wall"))
         {
             Destroy(gameObject);
-            return; // สั่ง return เพื่อให้ออกจากฟังก์ชันนี้ไปเลย ไม่ต้องไปเช็ก Enemy ต่อ
+            return;
         }
 
         if (other.CompareTag("Enemy"))
